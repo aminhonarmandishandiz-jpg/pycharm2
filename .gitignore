@@ -1,0 +1,7 @@
+ln_data/MS_CXR
+released_checkpoint/*.pth
+checkpoint/*.pth
+pretrained/*.pth
+outputs/MS_CXR_r50
+__pycache__
+.vscode
