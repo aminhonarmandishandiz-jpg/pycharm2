@@ -94,21 +94,28 @@ def sampleNegBBox(box, CAsampleType, CAsampleNum, category=0, w=640, h=640):
     index = 0
     negBox_list = []
     # ori_center = [(box[0]+box[2])/2, (box[1]+box[3])/2]
-    ori_w, ori_h = box[2]-box[0], box[3]-box[1]
-    flag=0
+    ori_w, ori_h = box[2] - box[0], box[3] - box[1]
+    flag = 0
     while index < CAsampleNum:
         flag += 1
         # print(flag)
         if CAsampleType == 'random':
             xNeg = torch.randint(1, w, (1,))
             yNeg = torch.randint(1, h, (1,))
-            wNeg = ori_w + random.randint(torch.round(-ori_w * 0.1), torch.round(ori_w * 0.1))
-            hNeg = ori_h + random.randint(torch.round(-ori_h * 0.1), torch.round(ori_h * 0.1))
+            wNeg = ori_w + random.randint(
+                int(torch.round(-ori_w * 0.1).item()),
+                int(torch.round(ori_w * 0.1).item())
+            )
+            hNeg = ori_h + random.randint(
+                int(torch.round(-ori_h * 0.1).item()),
+                int(torch.round(ori_h * 0.1).item())
+            )
         elif CAsampleType == 'attention':
             pass
 
         negBox = torch.zeros([4])
-        negBox[0], negBox[1], negBox[2], negBox[3] = xNeg - 0.5 * wNeg, yNeg - 0.5 * hNeg, xNeg + 0.5 * wNeg, yNeg + 0.5 * hNeg
+        negBox[0], negBox[1], negBox[2], negBox[
+            3] = xNeg - 0.5 * wNeg, yNeg - 0.5 * hNeg, xNeg + 0.5 * wNeg, yNeg + 0.5 * hNeg
         negBox = torch.round(negBox)
         # 加入越界条件筛选 invalid bbox
         if negBox[0] < 0 or negBox[1] < 0 or negBox[2] >= w or negBox[3] >= h:
@@ -119,5 +126,5 @@ def sampleNegBBox(box, CAsampleType, CAsampleNum, category=0, w=640, h=640):
             continue
         negBox_list.append(negBox)
         index += 1
-        
+
     return negBox_list

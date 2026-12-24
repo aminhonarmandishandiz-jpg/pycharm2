@@ -25,6 +25,7 @@ from models import build_model
 from datasets import build_dataset
 from engine import train_one_epoch, validate
 import os
+from torch.utils.tensorboard import SummaryWriter
 
 def get_args_parser():
     parser = argparse.ArgumentParser('Set transformer detector', add_help=False)
@@ -169,7 +170,7 @@ def get_args_parser():
     parser.add_argument('--device', default='cuda',
                         help='device to use for training / testing')
     parser.add_argument('--seed', default=13, type=int)
-    parser.add_argument('--resume', default='', help='resume from checkpoint')
+    parser.add_argument('--resume', default='./outputs/MS_CXR_r50/best_miou_checkpoint.pth', help='resume from checkpoint')
     parser.add_argument('--resume_model_only', action='store_true')
     parser.add_argument('--detr_model', default='./checkpoint/detr-r50-unc.pth', type=str, help='./checkpoints/detr-r50-unc.pth, detr model')
     parser.add_argument('--bert_model', default='bert-base-uncased', type=str, help='bert model')
@@ -186,6 +187,11 @@ def get_args_parser():
 
 
 def main(args):
+    # initialize writer
+    writer = SummaryWriter(
+        log_dir=os.path.join(args.output_dir, "tensorboard")
+    )
+
     utils.init_distributed_mode(args)
     print("git:\n  {}\n".format(utils.get_sha()))
 
@@ -348,6 +354,29 @@ def main(args):
             device
         )
 
+        # -------------------------------------
+        # TensorBoard logging
+        # -------------------------------------
+
+        # Log validation metrics
+        writer.add_scalar("Validation/Accuracy", val_stats['accu'], epoch)
+        writer.add_scalar("Validation/mIoU", val_stats['miou'], epoch)
+
+        # Classification accuracy
+        writer.add_scalar(
+                "Validation/Classification_Accuracy",
+                val_stats['cls_accuracy'],
+                epoch
+            )
+
+        writer.add_scalar(
+            "Learning_Rate",
+            optimizer.param_groups[0]['lr'],
+            epoch
+        )
+
+        writer.flush()
+
         # -----------------------------------------
         # Logging
         # -----------------------------------------
@@ -488,6 +517,8 @@ def main(args):
                 best_cls_f1
             )
         )
+    if writer is not None:
+        writer.close()
 
 
 if __name__ == '__main__':
