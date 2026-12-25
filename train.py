@@ -170,7 +170,7 @@ def get_args_parser():
     parser.add_argument('--device', default='cuda',
                         help='device to use for training / testing')
     parser.add_argument('--seed', default=13, type=int)
-    parser.add_argument('--resume', default='./outputs/MS_CXR_r50/best_miou_checkpoint.pth', help='resume from checkpoint')
+    parser.add_argument('--resume', default='', help='resume from checkpoint')
     parser.add_argument('--resume_model_only', action='store_true')
     parser.add_argument('--detr_model', default='./checkpoint/detr-r50-unc.pth', type=str, help='./checkpoints/detr-r50-unc.pth, detr model')
     parser.add_argument('--bert_model', default='bert-base-uncased', type=str, help='bert model')
