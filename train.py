@@ -211,12 +211,12 @@ def main(args):
     model = build_model(args)
 
     # Freeze visual backbone (DETR)
-    for param in model.visumodel.parameters():
-        param.requires_grad = False
+    # for param in model.visumodel.parameters():
+    #     param.requires_grad = False
 
-    # Freeze language model (BERT)
-    for param in model.textmodel.parameters():
-        param.requires_grad = False
+    # # Freeze language model (BERT)
+    # for param in model.textmodel.parameters():
+    #     param.requires_grad = False
 
     model.to(device)
 
